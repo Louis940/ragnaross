@@ -1,0 +1,25 @@
+---
+import { getCollection } from "astro:content";
+import ArticlePage from "../../../components/ArticlePage.astro";
+import { articleSlug, inRoot, stripRoot } from "../../../lib/content";
+
+// Articles with section: "professionals" land at /professionals/<article>;
+// ones in a subsection (section: "professionals/tech") at /professionals/tech/<article>.
+export async function getStaticPaths() {
+  const articles = await getCollection("articles", ({ data }) =>
+    inRoot(data.section, "professionals"),
+  );
+
+  return articles.map((article) => ({
+    params: {
+      slug: stripRoot(article.data.section) || undefined,
+      article: articleSlug(article),
+    },
+    props: { article },
+  }));
+}
+
+const { article } = Astro.props;
+---
+
+<ArticlePage article={article} root="professionals" />

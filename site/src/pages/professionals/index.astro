@@ -1,0 +1,61 @@
+---
+import { getCollection } from "astro:content";
+import BaseLayout from "../../layouts/BaseLayout.astro";
+import ArticleTile from "../../components/ArticleTile.astro";
+import SectionTile from "../../components/SectionTile.astro";
+import {
+  articleHref,
+  getArticlesForSection,
+  getChildSections,
+  inRoot,
+  sectionUrlPath,
+} from "../../lib/content";
+
+const sections = await getCollection("sections", ({ id }) => inRoot(id, "professionals"));
+const allArticles = await getCollection("articles", ({ data }) =>
+  inRoot(data.section, "professionals"),
+);
+
+// Top-level subsections, plus articles filed directly under section: "professionals"
+const childSections = getChildSections(sections, "professionals");
+const articles = getArticlesForSection(allArticles, "professionals");
+---
+
+<BaseLayout title="Louis Ross — Professionals">
+  <main class="mx-auto max-w-3xl px-6 py-8">
+    <a class="link link-primary link-hover mb-6 inline-block text-sm" href="/">← Home</a>
+    <h1 class="mb-6 text-3xl font-bold tracking-tight text-base-content">Professionals</h1>
+
+    {
+      childSections.length > 0 && (
+        <section class="mb-10">
+          <h2 class="mb-4 text-lg font-semibold text-base-content">Sections</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {childSections.map((child) => (
+              <SectionTile section={child} href={`/professionals/${sectionUrlPath(child)}`} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      articles.length > 0 && (
+        <section>
+          <h2 class="mb-4 text-lg font-semibold text-base-content">Articles</h2>
+          <div class="grid gap-4 sm:grid-cols-2">
+            {articles.map((article) => (
+              <ArticleTile article={article} href={articleHref(article, "professionals")} />
+            ))}
+          </div>
+        </section>
+      )
+    }
+
+    {
+      childSections.length === 0 && articles.length === 0 && (
+        <p class="text-sm text-base-content/60">No articles yet.</p>
+      )
+    }
+  </main>
+</BaseLayout>

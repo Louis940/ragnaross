@@ -1,0 +1,51 @@
+---
+import { getCollection, render } from "astro:content";
+import BaseLayout from "../layouts/BaseLayout.astro";
+import { ROOTS, stripRoot, type ArticleEntry, type Root } from "../lib/content";
+
+interface Props {
+  article: ArticleEntry;
+  root: Root;
+}
+
+const { article, root } = Astro.props;
+const { Content } = await render(article);
+
+const allSections = await getCollection("sections");
+const parentSection = allSections.find((entry) => entry.id === article.data.section);
+// Empty when the article sits directly under the root (e.g. section: "professionals")
+const sectionPath = stripRoot(article.data.section);
+const title = `${article.data.title} — Louis Ross`;
+---
+
+<BaseLayout title={title} description={article.data.description}>
+  <main class="mx-auto max-w-3xl px-6 py-8">
+    <a class="link link-primary link-hover mb-6 inline-block text-sm" href={`/${root}`}
+      >← {ROOTS[root].label}</a
+    >
+    {
+      sectionPath && (
+        <a
+          class="link link-primary link-hover mb-6 ml-4 inline-block text-sm"
+          href={`/${root}/${sectionPath}`}
+        >
+          ← {parentSection?.data.title ?? sectionPath}
+        </a>
+      )
+    }
+
+    <article
+      class="prose prose-neutral max-w-none prose-headings:font-bold prose-p:leading-relaxed"
+    >
+      <header class="not-prose mb-8">
+        <h1 class="text-3xl font-bold tracking-tight text-base-content">{article.data.title}</h1>
+        {
+          article.data.rating != null && (
+            <p class="mt-2 text-sm text-base-content/70">Rating: {article.data.rating}/5</p>
+          )
+        }
+      </header>
+      <Content />
+    </article>
+  </main>
+</BaseLayout>

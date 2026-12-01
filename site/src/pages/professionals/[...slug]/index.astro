@@ -1,0 +1,19 @@
+---
+import { getCollection } from "astro:content";
+import SectionPage from "../../../components/SectionPage.astro";
+import { sectionUrlPath } from "../../../lib/content";
+
+// Subsections such as src/content/sections/professionals/tech.md. The root page itself is
+// ../index.astro, so only IDs below "professionals/" are routed here.
+export async function getStaticPaths() {
+  const sections = await getCollection("sections", ({ id }) => id.startsWith("professionals/"));
+  return sections.map((section) => ({
+    params: { slug: sectionUrlPath(section) },
+    props: { section },
+  }));
+}
+
+const { section } = Astro.props;
+---
+
+<SectionPage section={section} root="professionals" />

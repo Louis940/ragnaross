@@ -3,17 +3,36 @@ import type { CollectionEntry } from "astro:content";
 export type SectionEntry = CollectionEntry<"sections">;
 export type ArticleEntry = CollectionEntry<"articles">;
 
+/** Top-level areas of the site. Each has its own routes under src/pages/<root>/. */
+export const ROOTS = {
+  unprofessionals: { label: "Hobbies" },
+  professionals: { label: "Professionals" },
+} as const;
+
+export type Root = keyof typeof ROOTS;
+
+/** True if a section ID ("professionals", "professionals/tech") belongs to the given root. */
+export function inRoot(sectionId: string, root: Root): boolean {
+  return sectionId === root || sectionId.startsWith(`${root}/`);
+}
+
+/** Strips the root prefix from a section ID: "unprofessionals/food-int/baking" -> "food-int/baking". */
+export function stripRoot(sectionId: string): string {
+  return sectionId.replace(/^(?:un)?professionals(?:\/|$)/, "");
+}
+
 export function sectionUrlPath(section: SectionEntry): string {
-  return section.id.replace(/^unprofessionals\//, "");
+  return stripRoot(section.id);
 }
 
 export function articleSlug(article: ArticleEntry): string {
   return article.id.split("/").pop() ?? article.id;
 }
 
-export function articleUrlPath(article: ArticleEntry): string {
-  const sectionPath = article.data.section.replace(/^unprofessionals\//, "");
-  return `${sectionPath}/${articleSlug(article)}`;
+/** Full URL for an article, e.g. "/unprofessionals/coffee/kofra-bali" or "/professionals/vulnerability-monitoring". */
+export function articleHref(article: ArticleEntry, root: Root): string {
+  const sectionPath = stripRoot(article.data.section);
+  return `/${[root, sectionPath, articleSlug(article)].filter(Boolean).join("/")}`;
 }
 
 export function getChildSections(
